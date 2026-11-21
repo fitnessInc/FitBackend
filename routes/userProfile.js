@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 
 // const { Photo, Profile, User, Video }= require('../schemas/combine');
+const admin = require('firebase-admin');
 const User = require('../schemas/usersSchema');
 const Profile = require("../schemas/profileSchema");
 const Photo = require('../schemas/photoSchemas');
@@ -185,22 +186,29 @@ router.route('/me')
             res.status(500).json({ success: false, message: 'Server error' });
         }
     })
-    
-    
+
+
     .delete(chekFbToken, checkCurrentUser, async (req, res) => {
-        const user = req.currentUser;   
+        const user = req.currentUser;
 
         try {
-            onst [photos, videos, profile] = await Promise.all([
+            const [photos, videos, profile] = await Promise.all([
                 Photo.find({ user_id: user._id }),
                 Video.find({ user_id: user._id }),
                 Profile.findOne({ user_id: user._id }),
             ]);
+            const toPath = (urlOrPath) => {
+                if (!urlOrPath) return null;
+                if (!urlOrPath.startsWith('http')) return urlOrPath;
+                const u = new URL(urlOrPath);
+                if (u.pathname.includes('/o/')) return decodeURIComponent(u.pathname.split('/o/')[1]);
+                return decodeURIComponent(u.pathname.split('/').slice(2).join('/'));
+            };
 
             const paths = [
-                ...photos.flatMap((p) => [p.filePath, p.thumbnailPath]),
-                ...videos.flatMap((v) => [v.filePath, v.thumbnailPath]),
-                profile?.avatarPath,   
+                ...photos.flatMap((p) => [p.filePath, toPath(p.thumbnail)]),
+                ...videos.flatMap((v) => [v.filePath, toPath(v.thumbnail)]),
+                profile?.avatar?.filePath,
             ].filter(Boolean);
 
             const results = await Promise.allSettled(
