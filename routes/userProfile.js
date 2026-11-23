@@ -224,7 +224,7 @@ router.route('/me')
             ]);
             await User.deleteOne({ _id: user._id });
 
-            await admin.auth().deleteUser(user.uid);   // ← uid from the User doc
+            await admin.auth().deleteUser(user.firebaseUid);   // ← uid from the User doc
 
             res.json({ success: true, message: 'Account deleted' });
         } catch (error) {
