@@ -152,39 +152,47 @@ router.route('/me')
     })
 // route  post and update  bio 
 router.route('/me')
-    .put(chekFbToken, checkCurrentUser, async (req, res) => {
-        try {
-            const bio = ['full_Name', 'certification', 'function', 'email', "phoneNumber", 'avatar'];
-            const bioUpdate = {};
+  .put(chekFbToken, checkCurrentUser, async (req, res) => {
+    try {
+      const textFields = ['full_Name', 'certification', 'function', 'email', 'phoneNumber'];
+      const bioUpdate = {};
 
-            for (const field of bio) {
-                if (typeof req.body[field]!== undefined) {
-                    bioUpdate[field] = req.body[field].trim();
-                }
-            }
-
-            if (Object.keys(bioUpdate).length === 0) {
-                return res.status(400).json({ success: false, message: 'Nothing to update' });
-            }
-
-            const profile = await Profile.findOneAndUpdate(
-                { user_id: req.currentUser._id },
-                { $set: bioUpdate },
-                { new: true, runValidators: true },
-
-            );
-
-            if (!profile) {
-                return res.status(404).json({ success: false, message: 'Profile not found' });
-            }
-
-            res.json({ success: true, message: 'Profile updated', profile: proBio(profile) });
-        } catch (e) {
-            console.log('Edit profile error:', e);
-            res.status(500).json({ success: false, message: 'Server error' });
+      // 1. text fields: only strings, trimmed
+      for (const field of textFields) {
+        if (typeof req.body[field] === 'string') {
+          let value = req.body[field].trim();
+          if (field === 'email') value = value.toLowerCase();
+          bioUpdate[field] = value;
         }
-    })
+      }
 
+      // 2. avatar: only allow clearing it
+      if (req.body.avatar === null ||
+          (req.body.avatar && req.body.avatar.url === null)) {
+        bioUpdate.avatar = { url: null, thumbnailUrl: null };
+      }
+
+      if (Object.keys(bioUpdate).length === 0) {
+        return res.status(400).json({ success: false, message: 'Nothing to update' });
+      }
+
+      const profile = await Profile.findOneAndUpdate(
+        { user_id: req.currentUser._id },
+        { $set: bioUpdate },
+        { new: true, runValidators: true }
+      );
+
+      if (!profile) {
+        return res.status(404).json({ success: false, message: 'Profile not found' });
+      }
+
+      res.json({ success: true, message: 'Profile updated', profile: proBio(profile) });
+    } catch (e) {
+      console.log('Edit profile error:', e);
+      res.status(500).json({ success: false, message: 'Server error' });
+    }
+  });
+    
 
     .delete(chekFbToken, checkCurrentUser, async (req, res) => {
         const user = req.currentUser;
