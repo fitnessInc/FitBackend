@@ -9,8 +9,6 @@ const Profile = require("../schemas/profileSchema");
 const Photo = require('../schemas/photoSchemas');
 const Video = require('../schemas/videoSchema');
 const { bucket } = require('../firebase/firebaseConfig')
-const { body, validationResult } = require('express-validator');
-const { error } = require('node:console');
 const chekFbToken = require('./midFirebaseToken');
 const checkCurrentUser = require('./checkCurrentUser')
 
@@ -156,11 +154,11 @@ router.route('/me')
 router.route('/me')
     .put(chekFbToken, checkCurrentUser, async (req, res) => {
         try {
-            const bio = ['full_Name', 'certification', 'function', 'email', "phoneNumber"];
+            const bio = ['full_Name', 'certification', 'function', 'email', "phoneNumber", 'avatar'];
             const bioUpdate = {};
 
             for (const field of bio) {
-                if (typeof req.body[field] === 'string') {
+                if (typeof req.body[field]!== undefined) {
                     bioUpdate[field] = req.body[field].trim();
                 }
             }
