@@ -151,7 +151,6 @@ router.route('/me')
 
     })
 // route  post and update  bio 
-router.route('/me')
   .put(chekFbToken, checkCurrentUser, async (req, res) => {
     try {
       const textFields = ['full_Name', 'certification', 'function', 'email', 'phoneNumber'];
