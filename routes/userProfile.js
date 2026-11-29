@@ -152,92 +152,43 @@ router.route('/me')
     })
 // route  post and update  bio 
   .put(chekFbToken, checkCurrentUser, async (req, res) => {
-    try {
-      const textFields = ['full_Name', 'certification', 'function', 'email', 'phoneNumber'];
-      const bioUpdate = {};
-
-      // 1. text fields: only strings, trimmed
-      for (const field of textFields) {
-        if (typeof req.body[field] === 'string') {
-          let value = req.body[field].trim();
-          if (field === 'email') value = value.toLowerCase();
-          bioUpdate[field] = value;
-        }
-      }
-
-      // 2. avatar: only allow clearing it
-      if (req.body.avatar === null ||
-          (req.body.avatar && req.body.avatar.url === null)) {
-        bioUpdate.avatar = { url: null, thumbnailUrl: null };
-      }
-
-      if (Object.keys(bioUpdate).length === 0) {
-        return res.status(400).json({ success: false, message: 'Nothing to update' });
-      }
-
-      const profile = await Profile.findOneAndUpdate(
-        { user_id: req.currentUser._id },
-        { $set: bioUpdate },
-        { new: true, runValidators: true }
-      );
-
-      if (!profile) {
-        return res.status(404).json({ success: false, message: 'Profile not found' });
-      }
-
-      res.json({ success: true, message: 'Profile updated', profile: proBio(profile) });
-    } catch (e) {
-      console.log('Edit profile error:', e);
-      res.status(500).json({ success: false, message: 'Server error' });
-    }
-  });
-    
-
-    .delete(chekFbToken, checkCurrentUser, async (req, res) => {
-        const user = req.currentUser;
-
         try {
-            const [photos, videos, profile] = await Promise.all([
-                Photo.find({ user_id: user._id }),
-                Video.find({ user_id: user._id }),
-                Profile.findOne({ user_id: user._id }),
-            ]);
-            const toPath = (urlOrPath) => {
-                if (!urlOrPath) return null;
-                if (!urlOrPath.startsWith('http')) return urlOrPath;
-                const u = new URL(urlOrPath);
-                if (u.pathname.includes('/o/')) return decodeURIComponent(u.pathname.split('/o/')[1]);
-                return decodeURIComponent(u.pathname.split('/').slice(2).join('/'));
-            };
+            const bio = ['full_Name', 'certification', 'function', 'email', "phoneNumber", 'avatar'];
+            const bioUpdate = {};
 
-            const paths = [
-                ...photos.flatMap((p) => [p.filePath, toPath(p.thumbnail)]),
-                ...videos.flatMap((v) => [v.filePath, toPath(v.thumbnail)]),
-                profile?.avatar?.filePath,
-            ].filter(Boolean);
+            for (const key of bio) {
+                if (typeof req.body[key]=== 'string') {
+                    bioUpdate[key] = req.body[key].trim();
+                }
+            }
+            if(req.body.avatar && req.body.avatar.uri=== null){
+                bioUpdate.avatar ={ uri: null, thumbnail: null, filePath: null }
+            }
 
-            const results = await Promise.allSettled(
-                paths.map((p) => bucket.file(p).delete({ ignoreNotFound: true }))
+            if (Object.keys(bioUpdate).length === 0) {
+                return res.status(400).json({ success: false, message: 'Nothing to update' });
+            }
+
+            const profile = await Profile.findOneAndUpdate(
+                { user_id: req.currentUser._id },
+                { $set: bioUpdate },
+                { new: true, runValidators: true },
+
             );
-            const failed = results.filter((r) => r.status === 'rejected');
-            if (failed.length) console.error('Some files failed to delete:', failed);
 
-            await Promise.all([
-                Photo.deleteMany({ user_id: user._id }),
-                Video.deleteMany({ user_id: user._id }),
-                Profile.deleteOne({ user_id: user._id }),
-            ]);
-            await User.deleteOne({ _id: user._id });
+            if (!profile) {
+                return res.status(404).json({ success: false, message: 'Profile not found' });
+            }
 
-            await admin.auth().deleteUser(user.firebaseUid);   // ← uid from the User doc
-
-            res.json({ success: true, message: 'Account deleted' });
-        } catch (error) {
-            console.error('Delete account error:', error);
-            res.status(500).json({ success: false, message: 'Failed to delete account' });
+            res.json({ success: true, message: 'Profile updated', profile: proBio(profile) });
+        } catch (e) {
+            console.log('Edit profile error:', e);
+            res.status(500).json({ success: false, message: 'Server error' });
         }
-
     })
+
+
+
 
 
 
