@@ -68,6 +68,7 @@ function findGallery(userId) {
         Profile.findOne({ user_id: userId })
             .populate('gallery.photo')
             .populate('gallery.video')
+            .lean()
     )
 
 };
@@ -104,7 +105,6 @@ router.route(("/"))
 
 
 // the bellow  route fetch   user's own gallery 
-
 router.route('/me/gallery')
     .get(chekFbToken, checkCurrentUser, async (req, res) => {
 
@@ -122,6 +122,8 @@ router.route('/me/gallery')
         }
 
     })
+
+
 
 // route fetching profile bio 
 router.route('/me')
