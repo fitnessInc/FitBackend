@@ -5,7 +5,9 @@ if (!process.env.MONGODB_URI){
     throw new Error('db uri is  undefined ')
 };
  const express = require('express');
+ 
 const http = require('http');
+const morgane = require('morgan');
 const profileRouter =  require('./routes/userProfile');
 const userRouter = require('./routes/user');
 const uploadRouter = require('./routes/fileUpload');
@@ -24,6 +26,7 @@ const server = http.createServer(app);
   
 app.use(express.json());
 app.use(cors());
+app.use(morgane('dev'));
 
 app.get('/', (req, res) => res.send('API is running'));
 
