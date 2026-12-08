@@ -8,7 +8,7 @@ const User = require('../schemas/usersSchema');
 const Video = require("../schemas/videoSchema")
 const { bucket } = require('../firebase/firebaseConfig');
 const Profile = require('../schemas/profileSchema');
-const checkCurrentUser= require('./checkCurrentUser');
+const checkCurrentUser = require('./checkCurrentUser');
 const chekFbToken = require('./midFirebaseToken');
 const mongoose = require('mongoose');
 
@@ -93,26 +93,26 @@ router.route('/me/media')
               profile.avatar = { uri: fileUrl, filePath };
               await profile.save();
               if (oldPath) {
-                bucket.file(oldPath).delete({ ignoreNotFound: true }).catch(() => {});
+                bucket.file(oldPath).delete({ ignoreNotFound: true }).catch(() => { });
               }
               return send(201, { success: true, message: 'Avatar uploaded', url: fileUrl });
             }
 
             const media = isPhoto
               ? await Photo.create({
-                  user_id: userId,
-                  title: metadata.title || '',
-                  caption: metadata.caption || '',
-                  url: fileUrl,
-                  filePath,
-                })
+                user_id: userId,
+                title: metadata.title || '',
+                caption: metadata.caption || '',
+                url: fileUrl,
+                filePath,
+              })
               : await Video.create({
-                  user_id: userId,
-                  title: metadata.title || '',
-                  description: metadata.description || metadata.caption || '',
-                  url: fileUrl,
-                  filePath,
-                });
+                user_id: userId,
+                title: metadata.title || '',
+                description: metadata.description || metadata.caption || '',
+                url: fileUrl,
+                filePath,
+              });
 
             profile.gallery.push(isPhoto ? { photo: media._id } : { video: media._id });
             await profile.save();
@@ -170,20 +170,14 @@ router.route('/me/media/:type/:mediaId')
       if (!profile) {
         return res.status(403).json({ success: false, message: 'Not allowed' });
       }
-
-      const meta = await Model.findById(mediaId);
+         await profile.updateOne({ $pull: { gallery: { [type]: mediaId } } });
+      const meta = await Model.findByIdAndDelete(mediaId);
       if (meta) {
         const paths = [meta.filePath, meta.thumbnailPath].filter(Boolean);
         await Promise.all(
           paths.map((p) => bucket.file(p).delete({ ignoreNotFound: true }))
         );
       }
-
-      await Profile.updateOne(
-        { _id: profile._id },
-        { $pull: { gallery: { [type]: mediaId } } }
-      );
-      await Model.findByIdAndDelete(mediaId);
 
       res.json({ success: true, message: `${type} deleted` });
     } catch (error) {

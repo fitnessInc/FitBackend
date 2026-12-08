@@ -13,8 +13,7 @@ const profileSchema = new Schema({
         thumbnail: { type: String },
         filePath:{type:String,require:false},
     },
-
-    gallery: [
+      gallery: [
         {
             photo: {
                 type: mongoose.Schema.Types.ObjectId,
@@ -26,6 +25,8 @@ const profileSchema = new Schema({
             }
         }
     ], 
+
+   
 });
   
     
