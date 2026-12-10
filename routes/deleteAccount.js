@@ -4,7 +4,10 @@ const mongoose = require('mongoose');
 const chekFbToken = require('./midFirebaseToken');
 const checkCurrentUser = require('./checkCurrentUser');
 const Profile = require('../schemas/profileSchema');
-const  {bucket} = require('../firebase/firebaseConfig');
+const Photo = require('../schemas/photoSchema');   // ← check file name
+const Video = require('../schemas/videoSchema');   // ← check file name
+const User = require('../schemas/userSchema');     // ← check file name
+const { bucket, admin } = require('../firebase/firebaseConfig');
 
 
 const toStoragePath = (value) => {
@@ -48,7 +51,7 @@ const collectFiles = (doc) => {
 
 router.route('/me')
 
-.delete(chekFbToken, checkCurrentUser, async (req, res) => {
+.delete(chekFbToken, checkCurrentUser, async (req,res) => {
     try {
     if (!req.currentUser?._id) {
       return res.status(401).json({ message: 'Not authenticated' });

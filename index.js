@@ -12,7 +12,8 @@ const profileRouter =  require('./routes/userProfile');
 const userRouter = require('./routes/user');
 const uploadRouter = require('./routes/fileUpload');
 const galleryThumbUrl= require('./routes/thumbnailUrl');
-const reportRouter =  require('./routes/report')
+const reportRouter =  require('./routes/report');
+const deleteAccountRouter = require('./routes/deleteAccount');
 
 
 const cors = require('cors');
@@ -36,6 +37,8 @@ app.use('/users',userRouter);
 app.use('/upload',uploadRouter);
 app.use('/gaThumbUrl',galleryThumbUrl);
 app.use('/reports',reportRouter)
+app.use('/deleteAccount',deleteAccountRouter)
+
 const port = process.env.PORT || 3000;
 const hostname = '0.0.0.0';
 
