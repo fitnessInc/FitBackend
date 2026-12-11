@@ -3,9 +3,9 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const chekFbToken = require('./midFirebaseToken');
 const checkCurrentUser = require('./checkCurrentUser');
-const Profile = require('../schemas/profileSchema');
-const Photo = require('../schemas/photoSchema');   // ← check file name
-const Video = require('../schemas/videoSchema');   // ← check file name    // ← check file name
+const Profile = require("../schemas/profileSchema");
+const Photo = require('../schemas/photoSchemas');
+const Video = require('../schemas/videoSchema'); // ← check file name    // ← check file name
 const { bucket, admin } = require('../firebase/firebaseConfig');
 
 
