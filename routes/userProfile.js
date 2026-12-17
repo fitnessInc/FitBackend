@@ -93,7 +93,7 @@ router.route(("/"))
     .get(chekFbToken, checkCurrentUser, async (req, res) => {
         try {
             const profiles = await Profile.find({ user_id: { $ne: req.currentUser._id } })
-                .select('-email -gallery -__v');
+                .select(' -gallery -__v');
             res.status(200).json({ success: true, profiles });
         } catch (e) {
             console.log('List profiles error:', e);
@@ -188,13 +188,7 @@ router.route('/me')
             res.status(500).json({ success: false, message: 'Server error' });
         }
     })
-
-
-
-
-
-
-
+    
 
 router.route('/profile/:userId')
 
